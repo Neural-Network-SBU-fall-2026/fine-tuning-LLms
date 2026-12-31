@@ -1,0 +1,230 @@
+{
+  "reference_commit": "fc752399638af449a97de68fb38084a24b214e3d",
+  "reference_source_sha256": "8ce5242a0bdc3ec98cabd9edb58123b32e19656ede67dc1f4ac019081a8c0f92",
+  "corpus_sha256": "86c4e6aa9db7c042ec79f339dcb96d42b0075e16b8fc2e86bf0ca57e2dc565ed",
+  "python": "3.12.14",
+  "torch": "2.8.0+cpu",
+  "platform": "x86_64",
+  "device": "cpu",
+  "gpu": null,
+  "cuda_runtime": null,
+  "cpu_threads": 4,
+  "parameters": 627009,
+  "linear_weights": 598144,
+  "width": 128,
+  "layers": 3,
+  "heads": 1,
+  "seed": 1337,
+  "timed_steps": 40,
+  "warmup_steps": 8,
+  "repeats": 3,
+  "validation_targets": 128,
+  "attention_forward_and_gradient_parity": true,
+  "variants": [
+    {
+      "name": "FP32 eager baseline",
+      "batch": 32,
+      "length": 128,
+      "amp": false,
+      "attention": "manual",
+      "fused": false,
+      "compiled": false,
+      "warnings": [],
+      "status": "measured",
+      "repeats": [
+        {
+          "timed_seconds": 8.879033301999925,
+          "warmup_seconds": 2.699578709999969,
+          "tokens_per_second": 18452.459229215467,
+          "mean_train_loss": 2.6883354663848875,
+          "validation_nll": 2.4331218004226685,
+          "peak_cuda_mib": null
+        },
+        {
+          "timed_seconds": 9.116828226000052,
+          "warmup_seconds": 1.3777466179999465,
+          "tokens_per_second": 17971.162331736035,
+          "mean_train_loss": 2.6883354663848875,
+          "validation_nll": 2.4331218004226685,
+          "peak_cuda_mib": null
+        },
+        {
+          "timed_seconds": 9.467583889000025,
+          "warmup_seconds": 2.1305102470000747,
+          "tokens_per_second": 17305.3655421378,
+          "mean_train_loss": 2.6883354663848875,
+          "validation_nll": 2.4331218004226685,
+          "peak_cuda_mib": null
+        }
+      ],
+      "median_tokens_per_second": 17971.162331736035,
+      "estimated_tflops": 0.07509588038167739,
+      "t4_fp16_mfu_pct": null,
+      "speedup": 1.0
+    },
+    {
+      "name": "Unaligned dimensions",
+      "batch": 31,
+      "length": 127,
+      "amp": false,
+      "attention": "manual",
+      "fused": false,
+      "compiled": false,
+      "warnings": [],
+      "status": "measured",
+      "repeats": [
+        {
+          "timed_seconds": 12.096346554999855,
+          "warmup_seconds": 1.8420830380000552,
+          "tokens_per_second": 13018.806900411419,
+          "mean_train_loss": 2.7058736383914948,
+          "validation_nll": 2.429733097553253,
+          "peak_cuda_mib": null
+        },
+        {
+          "timed_seconds": 11.9556848430002,
+          "warmup_seconds": 3.1659679710001,
+          "tokens_per_second": 13171.97651728008,
+          "mean_train_loss": 2.7058736383914948,
+          "validation_nll": 2.429733097553253,
+          "peak_cuda_mib": null
+        },
+        {
+          "timed_seconds": 7.748079391000147,
+          "warmup_seconds": 1.5606925849999698,
+          "tokens_per_second": 20325.036961149668,
+          "mean_train_loss": 2.7058736383914948,
+          "validation_nll": 2.429733097553253,
+          "peak_cuda_mib": null
+        }
+      ],
+      "median_tokens_per_second": 13171.97651728008,
+      "estimated_tflops": 0.05498088374124844,
+      "t4_fp16_mfu_pct": null,
+      "speedup": 0.7329507281796197
+    },
+    {
+      "name": "SDPA",
+      "batch": 32,
+      "length": 128,
+      "amp": false,
+      "attention": "auto",
+      "fused": false,
+      "compiled": false,
+      "warnings": [],
+      "status": "measured",
+      "repeats": [
+        {
+          "timed_seconds": 6.981273837999879,
+          "warmup_seconds": 1.5687877589998607,
+          "tokens_per_second": 23468.496409380186,
+          "mean_train_loss": 2.688289964199066,
+          "validation_nll": 2.433335781097412,
+          "peak_cuda_mib": null
+        },
+        {
+          "timed_seconds": 9.860140463999869,
+          "warmup_seconds": 1.3690708090000498,
+          "tokens_per_second": 16616.396145490264,
+          "mean_train_loss": 2.688289964199066,
+          "validation_nll": 2.433335781097412,
+          "peak_cuda_mib": null
+        },
+        {
+          "timed_seconds": 10.905186331000095,
+          "warmup_seconds": 4.913977450999937,
+          "tokens_per_second": 15024.04406738592,
+          "mean_train_loss": 2.688289964199066,
+          "validation_nll": 2.433335781097412,
+          "peak_cuda_mib": null
+        }
+      ],
+      "median_tokens_per_second": 16616.396145490264,
+      "estimated_tflops": 0.06943473517640641,
+      "t4_fp16_mfu_pct": null,
+      "speedup": 0.9246144372168219
+    },
+    {
+      "name": "Fused AdamW",
+      "batch": 32,
+      "length": 128,
+      "amp": false,
+      "attention": "manual",
+      "fused": true,
+      "compiled": false,
+      "warnings": [],
+      "status": "measured",
+      "repeats": [
+        {
+          "timed_seconds": 12.016832308999938,
+          "warmup_seconds": 1.8350851809998403,
+          "tokens_per_second": 13634.208732137584,
+          "mean_train_loss": 2.6882947266101835,
+          "validation_nll": 2.4330843687057495,
+          "peak_cuda_mib": null
+        },
+        {
+          "timed_seconds": 11.722341947999894,
+          "warmup_seconds": 2.2878372239999862,
+          "tokens_per_second": 13976.729285563533,
+          "mean_train_loss": 2.6882947266101835,
+          "validation_nll": 2.4330843687057495,
+          "peak_cuda_mib": null
+        },
+        {
+          "timed_seconds": 8.776481039000146,
+          "warmup_seconds": 3.1918075569999473,
+          "tokens_per_second": 18668.074285347666,
+          "mean_train_loss": 2.6882947266101835,
+          "validation_nll": 2.4330843687057495,
+          "peak_cuda_mib": null
+        }
+      ],
+      "median_tokens_per_second": 13976.729285563533,
+      "estimated_tflops": 0.05840439094483291,
+      "t4_fp16_mfu_pct": null,
+      "speedup": 0.7777309573839548
+    },
+    {
+      "name": "torch.compile",
+      "batch": 32,
+      "length": 128,
+      "amp": false,
+      "attention": "manual",
+      "fused": false,
+      "compiled": true,
+      "warnings": [],
+      "status": "measured",
+      "repeats": [
+        {
+          "timed_seconds": 10.851791029000196,
+          "warmup_seconds": 40.76381327399986,
+          "tokens_per_second": 15097.968580684603,
+          "mean_train_loss": 2.688377743959427,
+          "validation_nll": 2.4334002137184143,
+          "peak_cuda_mib": null
+        },
+        {
+          "timed_seconds": 9.349176730999943,
+          "warmup_seconds": 1.843353476999937,
+          "tokens_per_second": 17524.53769076162,
+          "mean_train_loss": 2.688261514902115,
+          "validation_nll": 2.4338767528533936,
+          "peak_cuda_mib": null
+        },
+        {
+          "timed_seconds": 8.345009319999917,
+          "warmup_seconds": 1.6528389289999268,
+          "tokens_per_second": 19633.291434119288,
+          "mean_train_loss": 2.6883482158184053,
+          "validation_nll": 2.432929754257202,
+          "peak_cuda_mib": null
+        }
+      ],
+      "median_tokens_per_second": 17524.53769076162,
+      "estimated_tflops": 0.07322957535393329,
+      "t4_fp16_mfu_pct": null,
+      "speedup": 0.9751477042647541
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+[
+  {
+    "requested_label": "NvidiaTeslaT4",
+    "version": 1,
+    "status": "COMPLETE",
+    "private": true,
+    "source": "Kaggle run status and execution stdout",
+    "runtime": {
+      "python": "3.13.18",
+      "torch": "2.11.0+cpu",
+      "cuda_build": null,
+      "cuda": false,
+      "nvidia_smi": false,
+      "devices": [],
+      "transformers": "5.20.2",
+      "datasets": "4.8.5",
+      "peft": "0.21.2",
+      "trl": null,
+      "accelerate": "1.15.0",
+      "hf_model": "ConnectionError",
+      "hf_parquet": "ConnectionError"
+    }
+  },
+  {
+    "requested_label": "NvidiaL4X1",
+    "version": 1,
+    "status": "COMPLETE",
+    "private": true,
+    "source": "Kaggle run status and execution stdout",
+    "runtime": {
+      "python": "3.13.18",
+      "torch": "2.11.0+cpu",
+      "cuda_build": null,
+      "cuda": false,
+      "nvidia_smi": false,
+      "device_nodes": [],
+      "kernel_driver": false,
+      "devices": [],
+      "transformers": "5.20.2",
+      "datasets": "4.8.5",
+      "peft": "0.21.2",
+      "trl": null,
+      "accelerate": "1.15.0",
+      "hf_model": "ConnectionError",
+      "hf_parquet": "ConnectionError"
+    }
+  }
+]
