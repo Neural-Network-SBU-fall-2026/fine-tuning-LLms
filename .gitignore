@@ -1,0 +1,9 @@
+__pycache__/
+.ipynb_checkpoints/
+.cache/
+.venv/
+runs/
+submission/*.aux
+submission/*.log
+submission/*.out
+submission/*.toc
