@@ -1,0 +1,135 @@
+\documentclass[a4paper,11pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[a4paper,margin=22mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs,array,tabularx}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{fvextra}
+\usepackage{xurl}
+\usepackage{hyperref}
+
+\definecolor{TitleBlue}{HTML}{16324F}
+\definecolor{UniversityTeal}{HTML}{007F82}
+\hypersetup{
+    colorlinks=true,
+    linkcolor=UniversityTeal,
+    citecolor=UniversityTeal,
+    urlcolor=UniversityTeal,
+    pdftitle={Fine-Tuning Large Language Models},
+    pdfauthor={Sajjad Ranjbar Yazdi},
+    pdfsubject={Neural Networks, Fall 2026, Dr. Kheradpisheh},
+    pdfkeywords={Persian, Qwen3, LoRA, supervised fine-tuning, GPU utilization}
+}
+\graphicspath{{figures/}}
+\setkeys{Gin}{keepaspectratio}
+\floatplacement{figure}{H}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\setlength{\headheight}{14pt}
+\setlength{\emergencystretch}{2em}
+\captionsetup{font=normalsize,labelfont=normalfont}
+\captionsetup[table]{position=top,skip=6pt}
+
+\newcommand{\studentname}{Sajjad Ranjbar Yazdi}
+\newcommand{\studentid}{405522012}
+\newcommand{\instructorname}{Dr. Kheradpisheh}
+\newcommand{\reporttitle}{Fine-Tuning Large Language Models}
+\newcommand{\reportsubtitle}{Persian Instruction Tuning and GPU Utilization}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small \studentname\quad /\quad \studentid}
+\fancyhead[R]{\small Fine-Tuning Large Language Models}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\begin{document}
+\hypersetup{pageanchor=false}
+\begin{titlepage}
+\thispagestyle{empty}
+\vspace*{1.735cm}
+{\large\textcolor{UniversityTeal}{SHAHID BEHESHTI UNIVERSITY}\par
+Faculty of Mathematical Sciences\par Computer Science\par}
+\vspace{2.6cm}
+{\Huge\bfseries\color{TitleBlue}\reporttitle\par}
+\vspace{0.5cm}
+{\LARGE\reportsubtitle\par}
+\vspace{1.6cm}
+{\large Neural Networks\quad |\quad Fall 2026\par}
+\vfill
+\begin{tabular}{@{}>{\bfseries}ll@{}}
+Student & \studentname \\[4pt]
+Student ID & \studentid \\[4pt]
+Instructor & \instructorname \\[4pt]
+Data & Persian SFT Master and Tiny Shakespeare \\[4pt]
+Date & December 2026
+\end{tabular}
+\vspace*{1.42cm}
+\end{titlepage}
+\hypersetup{pageanchor=true}
+\pagenumbering{arabic}
+
+\section*{Overview}
+The first exercise studies whether supervised fine-tuning of Qwen3-0.6B with
+LoRA improves Persian instruction following. The second measures training
+throughput for the character Transformer from the previous assignment and
+estimates the resources required to train a 100-billion-parameter model.
+The accompanying notebook contains the experimental protocol and the recorded
+results available for this submission.
+\input{generated/status.tex}
+
+\input{sections/persian.tex}
+\clearpage
+\input{sections/gpu.tex}
+
+\begin{thebibliography}{9}
+\bibitem{qwen}
+Qwen Team, \emph{Qwen3-0.6B model card and chat template},
+\url{https://huggingface.co/Qwen/Qwen3-0.6B}.
+
+\bibitem{persian}
+A. Firouzi, \emph{Persian SFT Master --- 102K},
+\url{https://huggingface.co/datasets/amiralifirouzi/Persian-SFT-102K}.
+
+\bibitem{lora}
+E. J. Hu et al., \emph{LoRA: Low-Rank Adaptation of Large Language Models},
+ICLR 2022, \url{https://arxiv.org/abs/2106.09685}.
+
+\bibitem{trl}
+Hugging Face, \emph{Supervised Fine-Tuning Trainer},
+\url{https://huggingface.co/docs/trl/en/sft_trainer}.
+
+\bibitem{prior}
+S. Ranjbar Yazdi, \emph{From Bigram to Transformer: Tiny Shakespeare},
+\url{https://github.com/Neural-Network-SBU-fall-2026/transformers/tree/fc752399638af449a97de68fb38084a24b214e3d}.
+
+\bibitem{t4}
+NVIDIA, \emph{NVIDIA T4 Tensor Core GPU},
+\url{https://www.nvidia.com/en-us/data-center/tesla-t4/}.
+
+\bibitem{pytorch}
+PyTorch, \emph{Scaled dot product attention},
+\url{https://docs.pytorch.org/docs/stable/generated/torch.nn.functional.scaled_dot_product_attention.html}.
+
+\bibitem{flash}
+T. Dao et al., \emph{FlashAttention: Fast and Memory-Efficient Exact Attention
+with IO-Awareness}, NeurIPS 2022, \url{https://arxiv.org/abs/2205.14135}.
+
+\bibitem{chinchilla}
+J. Hoffmann et al., \emph{Training Compute-Optimal Large Language Models},
+NeurIPS 2022, \url{https://arxiv.org/abs/2203.15556}.
+
+\bibitem{h100}
+NVIDIA, \emph{NVIDIA H100 Tensor Core GPU},
+\url{https://www.nvidia.com/en-us/data-center/h100/}.
+\end{thebibliography}
+\end{document}

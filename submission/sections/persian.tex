@@ -1,0 +1,143 @@
+\section{Persian instruction tuning}
+\subsection{Dataset and inspection}
+The \texttt{fa} configuration of Persian SFT Master contains 84,612
+conversations. The \texttt{fa\_replay} configuration adds 17,302
+English examples for a total of 101,914~\cite{persian}. The original notebook's
+saved inspection output lists 14 columns, including \texttt{messages},
+\texttt{task}, \texttt{source}, \texttt{thinking}, recorded lengths,
+\texttt{qc\_flags}, and provenance. Each conversation comprises role-labelled
+messages. The examples inspected use user and assistant messages. The schema
+also supports system and tool messages.
+
+The archived checks show 22,627 QA, 12,200 conversation, 8,955 instruction,
+and 7,349 reasoning examples. Frequent sources include FarsInstruct
+(20,000), PersianSyntheticQA (15,000), and Persian-NoRobots (9,500).
+The provenance field labels 35,107 items synthetic-translated, 23,000
+synthetic, and 1,505 human. Another 25,000 have missing provenance.
+The saved inspection records 395 rows with at least one QC flag.
+These counts come from the supplied notebook's inspection output.
+
+\begin{table}[H]
+\centering
+\caption{Inspection of three examples from the supplied notebook}
+\begin{tabularx}{\textwidth}{@{}p{21mm}X X@{}}
+\toprule
+Record & What the conversation shows & Assessment \\
+\midrule
+Example 0 & A Persian physics question and an answer that sums two force vectors
+and divides by mass. & Useful mathematical QA. The magnitude is about
+\(1.80\,\mathrm{m/s^2}\). The angle rounds to approximately \(-22^\circ\). \\
+Example 2 & A Persian economics answer explains the shortage created by a
+binding price ceiling. & Useful causal explanation. The binding condition is
+essential to the result. The source notebook truncates the displayed answer. \\
+Example 1 & A Python exercise asks for a case-insensitive animal name check.
+The answer repeats its reasoning across several numbered steps. & Exclude
+from the introductory subset because its task label is reasoning. The
+code itself illustrates the requested string comparison. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The pipeline rejects QC flags, explicit thinking, reasoning/tool tasks,
+tool or malformed messages, and recorded lengths above 512 tokens. For
+duplicate detection it normalizes Persian letter variants and whitespace
+and reserves each exact normalized user turn for one retained conversation.
+A seeded shuffle divides eligible conversations into approximately 90\%
+training, 5\% validation, and 5\% test pools. The 2,500-example training cap
+and 128-example caps for reported validation and test scores are applied
+after splitting. Tokenization also rejects examples above 512 actual tokens.
+Exact prompt matching against all source user turns checks for direct
+duplication. It leaves paraphrases and overlaps with Qwen3 pretraining
+unresolved.
+
+\subsection{Parameters trained}
+For a frozen linear layer \(W\in\mathbb R^{d_o\times d_i}\), the LoRA
+parameterization is
+\[
+y=Wx+\frac{\alpha}{r}BAx,\qquad
+A\in\mathbb R^{r\times d_i},\quad B\in\mathbb R^{d_o\times r}.
+\]
+The update uses \(r(d_i+d_o)\) learned weights instead of all
+\(d_i d_o\) weights in this layer. Gradients still flow through the base
+model to reach earlier adapters. All pretrained parameters stay frozen,
+which saves most gradient and Adam state memory. Full fine-tuning updates
+the pretrained tensors as well. The experiment targets the four attention
+projections and the three MLP projections in each Qwen3 decoder block.
+It uses rank 8, alpha 16, dropout 0.05, and one epoch at a learning rate of
+\(2\times10^{-4}\). No quantization is used. Eight microbatches accumulate
+gradients for each optimizer step, except the final incomplete group.
+The required run uses FP16 on one GPU and gradient checkpointing.
+
+\subsection{Objective and chat representation}
+Qwen3's template supplies the same special tokens, role boundaries, and
+assistant prefix used by the pretrained chat model~\cite{qwen}.
+For the last turn the prefix contains an empty thinking block. Earlier
+assistant turns retain their normal history format. In a sequence \(x\),
+let \(m_t=1\) only on assistant answer tokens and their end-of-turn tokens.
+The loss is
+\[
+\mathcal L=-\frac{1}{\sum_t m_t}
+ \sum_t m_t\log p_\theta(x_t\mid x_{<t}).
+\]
+System and user messages remain visible as causal context. Labels at prompt,
+padding, and assistant-header positions are set to \(-100\) in the collator.
+This allocates the objective to producing replies. An exact parity check
+compares the text with Qwen3's original template and verifies that only the
+two assistant replies and their turn terminators are selected in a
+multi-turn example. TRL produces the optimizer updates and PEFT saves the
+adapter in Safetensors format~\cite{lora,trl}.
+
+\subsection{Instruction following, fluency, and English retention}
+The fixed prompt bank contains eight Persian and four English instructions.
+The Persian prompts include summarization, three bullets, a raw JSON object,
+fraction explanation, polite rewriting, classification, arithmetic, and two
+practical suggestions. Both model variants use identical prompts, greedy
+decoding, the same 128-token generation cap, and thinking disabled.
+Validation and test losses average over the same supervised tokens for both
+models. The two splits are scored separately.
+
+For qualitative evaluation, the paired replies are shuffled within each
+prompt. A reviewer rates instruction adherence, Persian fluency, usefulness
+or correctness, and format compliance from 1 to 5. English replies have
+Persian fluency marked not applicable. Unverifiable factual correctness is
+marked not assessed. Exact checks cover bullet counts, valid JSON with the
+specified keys and values, and short answers. Content and fluency still
+require reading the replies. The comparison of Persian improvement should
+cite specific examples, such as whether FA2 preserves all three processes,
+FA3 emits parseable JSON, and FA4 correctly compares \(9/12\) and
+\(8/12\). English performance is examined separately on EN1--EN4.
+
+\begin{table}[H]
+\centering
+\caption{Anchors for the 1--5 review scale}
+\begin{tabularx}{\textwidth}{@{}p{32mm}XXX@{}}
+\toprule
+Criterion & 1 & 3 & 5 \\
+\midrule
+Instruction & Misses key constraints & Follows some constraints & Follows all explicit constraints \\
+Persian fluency & Hard to understand & Understandable with noticeable issues & Natural, clear Persian \\
+Usefulness & Incorrect or unhelpful & Partly useful & Useful and factually sound \\
+Format & Wrong format & Partly correct & Exact requested format \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\input{generated/persian-results.tex}
+
+\subsection{Dataset limitations}
+Translated and generated examples can repeat unnatural phrasing, inherit
+errors, and overrepresent certain tasks. Missing provenance cannot be
+interpreted as evidence of human authorship. Filtering selects shorter,
+simpler conversations and can change the task distribution. The source card
+lists multiple upstream licenses and marks the aggregate license
+\texttt{other}~\cite{persian}. Attribution and redistribution terms should be
+checked for each original source. The assignment can be reproduced from the
+pinned dataset revision without repackaging its source conversations.
+
+\subsection{What the experiment can establish}
+A difference in held-out loss measures next-token fit to the selected Persian
+target distribution. Paired examples and blind ratings address constraints
+and readability in the small prompt bank. General Persian quality, broader
+English retention, and causality across tasks would require a larger prompt
+bank, multiple raters, and repeated runs. One epoch and one seed fix the scope
+of the experiment.

@@ -1,0 +1,17 @@
+{
+  "README.md": "62adf5c5cc9ff67d7fd4adafc458942278309b00ffa4716fec369bd1be81c727",
+  "figures/cpu-throughput.pdf": "4c1cf946a5c23aa94984f6edd3e2aa0b9468bb256cf3303e1ba10c94229297a7",
+  "figures/cpu-throughput.png": "19695fe61194656f329984ee1fc682ef4e9a616ce11053116907c2440873f013",
+  "fine-tuning.ipynb": "bf2d2ab0405984cf3844f11d7da00159517e2ccf69e20f165ec41b2472d53248",
+  "generated/gpu-results.tex": "ace9fcbf6633c39d37a21d7ad74d064727c4fc18c5325729d2756a5538654d2a",
+  "generated/persian-results.tex": "5c601e99970c68825f812df520e67fbb69757e495cfde4982438b69cd27b8296",
+  "generated/status.tex": "b8dd07207b6c2611a3d5b98984a5834d0d8e403f282f21f5597af1348b4c03f5",
+  "report.pdf": "ba8be60121fc22417a77ef7f9cc5d895f71642a502ff8dc32fe4cc0b96f9f775",
+  "report.tex": "283c219ed0a5e08741984af9311d8da8913abeb9731eb05ba7adc60ec92e7729",
+  "results/cpu-benchmark/benchmark.json": "2c3efa4cd05406e5262cfaab1a2a4a67d247ffa8b5d46d923cf9ec80fab7c506",
+  "results/cpu-benchmark/comparison.csv": "cd6ab72577fd50fc685f473098ff197cedc74622b7f2e4cc17d53e497f993376",
+  "results/kaggle-probes.json": "a2e990468640e25d6de2426157f7f1da8c8482a8fb1248cb86e4017c21897c3d",
+  "results/pipeline-smoke.json": "0399e5f4ef6181385f4d6aede8ca822b19c327f2a1e8197bb9c89745effaf1f9",
+  "sections/gpu.tex": "5b78840667fc48543dc74f5acc775e74883284b26fbd534bf28dff8acaec4acc",
+  "sections/persian.tex": "8c55028017418d7f2d7afb618dd0f09edaca13cbd6d3750a4a047ed3d9209de7"
+}

@@ -1,0 +1,28 @@
+Kaggle accepted NvidiaTeslaT4 for version 1. Its process reported PyTorch \texttt{2.11.0+cpu} and zero CUDA devices.
+
+Kaggle accepted NvidiaL4X1 for version 1. Its process reported PyTorch \texttt{2.11.0+cpu} and zero CUDA devices.
+
+T4 FP16 throughput, speedups and model FLOP utilization remain unmeasured.
+
+Each measured row contains 3 independent trials with 8 warmup updates and 40 timed updates.
+\begin{table}[H]
+\centering
+\caption{Training throughput on the measured device}
+\small\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Variant & Chars/s & Relative rate & Est. TFLOP/s & T4 MFU \\
+\midrule
+FP32 eager baseline & 17,971 & 1.00 & 0.075 & -- \\
+Unaligned dimensions & 13,172 & 0.73 & 0.055 & -- \\
+SDPA & 16,616 & 0.92 & 0.069 & -- \\
+Fused AdamW & 13,977 & 0.78 & 0.058 & -- \\
+torch.compile & 17,525 & 0.98 & 0.073 & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.93\linewidth]{cpu-throughput.pdf}
+\caption{Median throughput and range across the repeated trials.}
+\end{figure}
+The eager FP32 baseline had the highest median at 17,971 characters/s. All variant ranges overlap the baseline range, so the median ordering is descriptive for this set of runs. The compiled variant reached 0.98 times the baseline after a first warmup of 40.8 seconds including compilation.

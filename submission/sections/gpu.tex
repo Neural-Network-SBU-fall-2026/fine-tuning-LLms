@@ -1,0 +1,138 @@
+\section{GPU utilization}
+\subsection{GPU architecture and memory}
+A CPU uses a few complex cores, deep cache hierarchies, branch prediction,
+and out-of-order execution to run low-latency serial or irregular work.
+A GPU schedules many warps across streaming multiprocessors and tolerates
+memory latency by switching among ready warps. Each NVIDIA warp groups 32
+threads. Matrix instructions on Tensor Cores accelerate suitable products.
+The global device memory holds large tensors. Each SM has registers and
+software-managed shared memory built from SRAM, and an L2 cache serves the
+device. Reusing tiles in SRAM reduces external memory traffic. HBM uses
+stacked memory close to the GPU package in some accelerator designs. The T4
+uses GDDR6. Transfers over PCIe or between devices add another bandwidth and
+latency constraint.
+
+\subsection{Specifications for training}
+Peak compute by input and accumulation type matters for dense matrix
+multiplication. Capacity must cover weights, gradients, optimizer state and
+live activations. Memory bandwidth determines the roofline for low
+arithmetic intensity kernels and can dominate the optimizer and attention
+intermediates. Interconnect bandwidth and topology affect data-parallel
+gradient reductions and model-parallel transfers. Framework support, kernel
+occupancy, and utilization determine the fraction of the advertised peak
+that a real job can sustain. A kernel that moves \(b\) bytes while computing
+\(f\) operations has an ideal bound of
+\(\min(P_{\mathrm{peak}},(f/b)B_{\mathrm{memory}})\).
+
+\subsection{Training precisions}
+\begin{table}[H]
+\centering
+\caption{Floating-point formats and matrix modes}
+\begin{tabularx}{\textwidth}{@{}lrrX@{}}
+\toprule
+Mode & Exponent bits & Fraction bits & Training use \\
+\midrule
+FP32 & 8 & 23 & High accuracy and range, common for optimizer state and sensitive reductions. \\
+FP16 & 5 & 10 & Compact Tensor Core inputs. Gradient scaling mitigates underflow during training. \\
+BF16 & 8 & 7 & FP32-like range in a 16-bit format. A practical mixed-precision default on supported GPUs. \\
+TF32 & 8 & 10 & Tensor Core matrix mode for FP32 inputs on supported Ampere and later GPUs. FP32 storage and typical FP32 accumulation. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+Mixed BF16 is a reasonable default when native BF16 is available because of
+its exponent range. The T4 uses mixed FP16 with gradient scaling, while
+reductions and optimizer state can retain FP32. The optimal choice also
+depends on sensitivity to rounding and on which kernels the software uses.
+
+\subsection{Tesla T4}
+The T4 is a Turing GPU with compute capability 7.5, 16 GB GDDR6, approximately
+320 GB/s bandwidth, PCIe 3.0 x16, and 70 W board power. NVIDIA lists about
+8.1 TFLOP/s FP32 and 65 TFLOP/s dense FP16 Tensor Core throughput~\cite{t4}.
+Turing has native FP16 Tensor Core instructions. Native BF16 Tensor Core
+support arrived with Ampere, so a T4 cannot use native BF16 mixed precision.
+
+\subsection{Turing, Ampere, Ada, and Blackwell}
+\begin{table}[H]
+\centering
+\caption{Architecture features relevant to this workload}
+\begin{tabularx}{\textwidth}{@{}lX@{}}
+\toprule
+Architecture & Training and deployment implications \\
+\midrule
+Turing & Second-generation Tensor Cores with FP16 and integer inference modes.
+T4 has a modest power envelope and GDDR6. \\
+Ampere & Third-generation Tensor Cores add native BF16 and TF32.
+The A100 uses HBM and supports fast interconnects for large training jobs. \\
+Ada Lovelace & Fourth-generation Tensor Cores include FP8 on supported
+products and workloads. L4 favors efficient inference and can also train
+small models in mixed precision. \\
+Blackwell & Fifth-generation Tensor Cores add lower-precision Transformer
+Engine modes including FP4 on supported products and workloads. Data center
+systems increase memory capacity and interconnect bandwidth. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Benchmark protocol and measured throughput}
+The benchmark uses the previous submission's final three-block character
+Transformer, width 128, single attention head, the same Tiny Shakespeare
+corpus and data split, and the original optimizer settings~\cite{prior}.
+Each variant starts from the same initialization and fixed batch generator.
+Input batches are staged before timing. Model forward and backward passes
+and optimizer steps are timed together. Warmup is measured separately.
+CUDA synchronization brackets timed updates when CUDA is available. Speed
+is reported in characters per second because one token is one character.
+The aligned and unaligned settings use \(32\times128\) and
+\(31\times127\) tokens per step. Per-token rates account for the different
+numbers of targets. Their validation scores also reflect changed context
+and batch shapes, so they cannot isolate a quality effect.
+
+The variants exercise FP16 autocast, \texttt{torch.compile}, fused AdamW,
+and PyTorch SDPA. Compiling can amortize dispatch and fuse operations,
+while initial compilation adds latency. Fused AdamW can reduce kernel
+launches and memory traffic. SDPA can select an implementation based on
+the actual hardware and tensor shapes~\cite{pytorch,flash}. The CUDA path
+tries forced FlashAttention and memory-efficient SDPA separately and records
+an unavailable result if the requested kernel cannot run. The T4's
+architecture can rule out a particular PyTorch FlashAttention backend.
+The CPU SDPA measurement describes the host library. The benchmark checks
+forward and gradient parity between manual and SDPA attention before timing.
+
+The estimated training rate multiplies measured tokens/s by
+\(6N_{\mathrm{linear}}+12LTD\), with \(L\) layers, sequence length \(T\)
+and hidden width \(D\). The first term approximates forward and backward
+GEMMs for linear layers. The second uses the dense attention matmul cost.
+This approximation omits norms, optimizer operations, and the reduction in
+operations possible when a fused causal kernel skips masked positions.
+For FP16 on one T4, the program divides that estimate by the advertised
+dense \(65\,\mathrm{TFLOP/s}\) peak to report model FLOP utilization.
+
+\input{generated/gpu-results.tex}
+
+\subsection{Training a 100-billion-parameter model}
+For a dense model, a rough budget is \(6ND\) FLOPs, with parameter count
+\(N\) and training tokens \(D\). As an illustrative allocation of 20 tokens
+per parameter, take \(N=10^{11}\) and \(D=2\times10^{12}\), giving
+\(1.2\times10^{24}\) FLOPs~\cite{chinchilla}. A cluster of 512 H100 SXM GPUs
+at a dense BF16 peak of 989 TFLOP/s each and 35\% sustained model FLOP
+utilization delivers about 177 PFLOP/s, for roughly 78 days of continuous
+training~\cite{h100}. This assumes the cluster sustains utilization over the
+run. Failures, checkpointing, validation, and data preparation can extend
+elapsed time.
+
+BF16 weights alone take about 200 GB. A rough 16 bytes per parameter for
+BF16 weights and gradients, FP32 master weights and two Adam moments is
+1.6 TB before activations. Tensor, pipeline and data parallelism, sharded
+optimizer state, activation checkpointing, fast collective communication,
+and reliable checkpoint storage are needed. The token stream occupies
+about 4--8 TB with two or four bytes per token, before raw data, metadata,
+deduplication indices, and intermediate datasets.
+
+At a hypothetical \$3 per GPU-hour, the cluster's accelerator rental
+is about \$2.9 million for the training run. Staff, failed experiments,
+data, storage and networking add cost. A BF16 inference replica must hold
+the weights plus the KV cache and runtime workspace. An illustrative
+eight-H100 replica costs \$24 per provisioned hour at the same assumed
+rate. The useful capacity depends on prompt length, generated tokens,
+batching, quantization, and the latency target. Serving cost per output
+token requires measuring those factors.
